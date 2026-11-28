@@ -16,6 +16,7 @@ export function Hero({ slides, cta, scrollLabel }: { slides: Slide[]; cta: strin
   const [prev, setPrev] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   const go = useCallback(
     (n: number) => {
@@ -42,7 +43,21 @@ export function Hero({ slides, cta, scrollLabel }: { slides: Slide[]; cta: strin
   }, [i]);
 
   return (
-    <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel">
+    <section
+      className="hero"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
+      onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      onTouchEnd={(e) => {
+        const t = touch.current;
+        touch.current = null;
+        if (!t) return;
+        const dx = e.changedTouches[0].clientX - t.x;
+        const dy = e.changedTouches[0].clientY - t.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(i + (dx < 0 ? 1 : -1));
+      }}
+      aria-roledescription="carousel"
+    >
       <div className="hero__media">
         {slides.map((s, n) => (
           <div key={n} className={`hero__slide ${n === i ? "is-on" : ""} ${n === prev ? "is-prev" : ""}`} aria-hidden={n !== i}>

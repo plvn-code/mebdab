@@ -316,7 +316,10 @@ textarea {
   opacity: 1;
   transform: none;
 }
-/* images inside revealed blocks uncover from the bottom and settle from a zoom */
+/* images inside revealed blocks uncover from the bottom and settle from a zoom.
+   NB: the clip-path must sit on a CHILD of the observed [data-reveal] element —
+   Chrome's IntersectionObserver applies the target's own clip-path, so a fully clipped
+   target would never "intersect" (and would not receive taps). */
 .pcard[data-reveal],
 .gal__item[data-reveal],
 .ocard[data-reveal],
@@ -329,38 +332,40 @@ textarea {
   opacity: 1;
 }
 .pcard[data-reveal] .pcard__img,
-.gal__item[data-reveal],
 .ocard[data-reveal] .ocard__img,
-.about__pic[data-reveal],
-.mat__a[data-reveal],
-.mat__b[data-reveal],
-.orow__img[data-reveal],
-.osplit__img[data-reveal] {
+.gal__item[data-reveal] > *,
+.about__pic[data-reveal] > *,
+.mat__a[data-reveal] > *,
+.mat__b[data-reveal] > *,
+.orow__img[data-reveal] > *,
+.osplit__img[data-reveal] > * {
   clip-path: inset(100% 0 0 0);
   transition: clip-path 1.4s var(--io) var(--d, 0s);
 }
 .pcard[data-reveal] img,
-.gal__item[data-reveal] img,
 .ocard[data-reveal] img,
+.gal__item[data-reveal] img,
 .about__pic[data-reveal] img,
 .mat__b[data-reveal] img,
 .osplit__img[data-reveal] img {
   transform: scale(1.18);
-  transition: transform 2s var(--out) var(--d, 0s);
+  transition:
+    clip-path 1.4s var(--io) var(--d, 0s),
+    transform 2s var(--out) var(--d, 0s);
 }
 .pcard[data-reveal][data-in] .pcard__img,
-.gal__item[data-reveal][data-in],
 .ocard[data-reveal][data-in] .ocard__img,
-.about__pic[data-reveal][data-in],
-.mat__a[data-reveal][data-in],
-.mat__b[data-reveal][data-in],
-.orow__img[data-reveal][data-in],
-.osplit__img[data-reveal][data-in] {
+.gal__item[data-reveal][data-in] > *,
+.about__pic[data-reveal][data-in] > *,
+.mat__a[data-reveal][data-in] > *,
+.mat__b[data-reveal][data-in] > *,
+.orow__img[data-reveal][data-in] > *,
+.osplit__img[data-reveal][data-in] > * {
   clip-path: inset(0 0 0 0);
 }
 .pcard[data-reveal][data-in] img,
-.gal__item[data-reveal][data-in] img,
 .ocard[data-reveal][data-in] img,
+.gal__item[data-reveal][data-in] img,
 .about__pic[data-reveal][data-in] img,
 .mat__b[data-reveal][data-in] img,
 .osplit__img[data-reveal][data-in] img {
@@ -404,7 +409,9 @@ textarea {
   }
 }
 .pt {
-  animation: pt 0.9s var(--out) both;
+  /* "backwards", not "both": a lingering opacity animation would keep a stacking context
+     and trap the lightbox / video modal (z-index 250) under the fixed header */
+  animation: pt 0.9s var(--out) backwards;
 }
 @keyframes pt {
   from {
@@ -2338,6 +2345,7 @@ textarea {
   right: 14px;
 }
 .lb__count {
+  pointer-events: none;
   position: absolute;
   left: 0;
   right: 0;
@@ -2895,7 +2903,17 @@ textarea {
 }
 @media (max-width: 640px) {
   .hdr__end {
-    gap: 10px;
+    gap: 4px;
+  }
+  .lang button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .logo__word small {
+    display: none;
+  }
+  .link-arrow {
+    padding-top: 12px;
   }
   .hdr__cta {
     display: none;
@@ -2968,6 +2986,10 @@ textarea {
   .lb__nav {
     top: auto;
     bottom: 12px;
+    margin-top: 0;
+  }
+  .lb__count {
+    bottom: 30px;
   }
   .lac__stage {
     min-height: 340px;
@@ -3002,6 +3024,9 @@ textarea {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  [data-reveal] > *,
+  .pcard__img,
+  .ocard__img,
   [data-reveal],
   .pcard__t,
   .pcard__meta,
