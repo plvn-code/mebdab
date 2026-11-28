@@ -30,6 +30,7 @@ open -a "Google Chrome" http://localhost:3037
 `/api/contact` → Telegram if `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`; otherwise returns the text and the browser opens `mailto:mebdab@mebdab.pl` with it. Global drawer «Umów pomiar»: `openQuote(topic?)` from `components/QuoteButton.tsx`.
 
 ## Rules
+- GitHub: plvn-code/mebdab (public, main) — commit and push after each finished task.
 - Never invent facts (dates, prices, awards). Unknown years in the timeline stay as words (Rozwój / Lakiernia / Warszawa).
 - Never put state-driven classes on a `[data-reveal]` element — Motion sets `data-in`.
 - Playwright screenshots: set `sessionStorage.md_intro=1`, scroll the page, then inject `*{transition:none!important;animation:none!important}[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}[data-reveal] *{clip-path:none!important}.w{opacity:1!important}`.
